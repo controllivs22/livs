@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Livs Control</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f0ff;color:#1c1833;font:16px system-ui,sans-serif}main{width:min(360px,100% - 32px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 30px #6a4cf022}small{color:#6b6690}h1{font-size:21px;margin:6px 0 14px}button{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border:1px solid #d8d2f5;border-radius:12px;background:transparent;color:inherit;font:inherit;cursor:pointer}button:hover,button:focus-visible{border-color:#6a4cf0;background:#6a4cf014}#v{border:0;color:#6a4cf0;text-align:center}@media(prefers-color-scheme:dark){body{background:#14112a;color:#eee}main{background:#1f1b3d}button{border-color:#3b356a}small{color:#aaa3d0}}</style></head><body><main><small id="s"></small><h1 id="h"></h1><div id="o"></div><button id="v">Voltar</button></main>
+<script>
+var uid=localStorage.getItem('lc_uid'),K='u:'+uid+':estudos1',raw=uid&&localStorage.getItem(K);if(!raw)location.replace('index.html');
+var Q=[{k:'uso',h:'O que você quer organizar?',o:[['tudo','📚 Estudos e hábitos'],['hab','✅ Só hábitos']]},
+{k:'inst',h:'Você está na escola ou na faculdade?',o:[['Escola','🏫 Escola'],['Faculdade','🎓 Faculdade'],['','Nenhuma das duas']]},
+{k:'foco',h:'Está se preparando para alguma prova?',o:[['res','🩺 Residência médica'],['vest','🎯 Vestibular'],['conc','🏛️ Concurso'],['','Não, por enquanto']]}],i=0,r={};
+function draw(){var q=Q[i];s.textContent='Pergunta '+(i+1)+(r.uso==='hab'?'':' de '+Q.length);h.textContent=q.h;o.textContent='';q.o.forEach(function(x){var b=document.createElement('button');b.textContent=x[1];b.onclick=function(){r[q.k]=x[0];if(r.uso==='hab'||i===Q.length-1)return fim();i++;draw()};o.appendChild(b)});v.hidden=false;v.textContent=i?'Voltar':'Cancelar'}
+var s=document.getElementById('s'),h=document.getElementById('h'),o=document.getElementById('o'),v=document.getElementById('v');
+v.onclick=function(){if(i){i--;draw()}else location.replace('app.html')};
+function fim(){var st=JSON.parse(raw),est=r.uso!=='hab'&&!!(r.inst||r.foco);st.perfil={estudos:est,inst:est?r.inst:'',foco:est?r.foco:''};
+ if(st.gm&&st.gm.name){var n=st.gm.name.replace(/^Dra?\.?\s*/i,'');st.gm.name=st.perfil.foco==='res'?'Dra. '+n:n}
+ st.ts=Date.now();localStorage.setItem(K,JSON.stringify(st));location.replace('app.html')}
+draw();if(!JSON.parse(raw||'{}').perfil&&v.textContent==='Cancelar')v.style.display='none';
+</script></body></html>
