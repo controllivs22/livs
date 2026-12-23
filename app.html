@@ -780,7 +780,7 @@ function rQ(){if(rsub==='cards')qs='fc';else{if(qs==='metas')anSec='mg';const LG
   h+=`<button onclick="openSim('')">‹ Todos os simulados</button><div class="panel">${head}
   <div class="stats"><div class="chip">Corrigidas<b>${all.length}</b></div><div class="chip">✅ Certas<b>${ch}</b></div><div class="chip">❌ Erradas<b>${all.length-ch}</b></div><div class="chip">Acerto<b>${pct(ch,all.length)}%</b></div></div>
   ${Object.keys(AE).length?`<div class="tag">Mais erros em:</div><div>${pills(AE)}</div>`:''}${Object.keys(E).length?`<div class="tag" style="margin-top:6px">Tipos de erro:</div><div>${pills(E)}</div>`:''}</div>
-  ${sqHtml(sm)}${smThHtml(sm)}
+  ${smThHtml(sm)}${sqHtml(sm)}
   <div class="panel"><b>Questões corrigidas (${list.length})</b>${seg(cfil,[['all','Todas'],['E','❌ Erradas'],['C','✅ Certas']],'setCF')}<select onchange="cfa=this.value;render()" style="width:100%;margin-bottom:6px"><option value="">Todas as áreas</option>${AREAS.map(a=>`<option ${cfa===a?'selected':''}>${a}</option>`).join('')}</select>
   ${list.map(x=>x.i===ce?`<div class="bk"><b>Editar #${x.n}</b><div class="tag" style="margin-top:8px">Número da questão (mude para mover)</div><input type="number" id="enum" min="1" value="${x.n}" style="width:100%">${rowf('e',x.c)}<div class="btns"><button class="on" onclick="corSave(${x.i})">Salvar</button><button onclick="ce=-1;render()">Cancelar</button></div></div>`:`<div class="qr"><b>#${x.n}</b><span style="flex:1">${x.c[1]}${x.c[6]?' + '+x.c[6]:''}${x.c[7]?' + '+x.c[7]:''}<div class="tag">${[x.c[5],x.c[8],x.c[9]].filter(Boolean).map(esc).join(' + ')}${(x.c[5]||x.c[8]||x.c[9])?' · ':''}${x.c[2]==='E'?(x.c[3]==='G'?'🚫 '+TE.G+' (fora do cálculo)':(TE[x.c[3]]||'sem tipo de erro')):'acertou'}${x.c[4]?' · '+esc(x.c[4]):''}</div></span><span style="display:flex;flex-direction:column;gap:2px;flex:none"><button aria-label="Subir" style="padding:1px 8px" ${x.n>1?'':'disabled'} onclick="lcSobe(${x.i},-1)">▲</button><button aria-label="Descer" style="padding:1px 8px" ${x.n<all.length?'':'disabled'} onclick="lcSobe(${x.i},1)">▼</button></span><button onclick="ce=${x.i};render()">✏</button><button onclick="corTog(${x.i})">${x.c[2]==='C'?'✅':'❌'}</button><button onclick="corDel(${x.i})">${dl('c'+x.i)}</button></div>`).join('')||'<div class="tag">Nenhuma questão neste filtro.</div>'}</div>`;
  }else if(qs==='anl'){
@@ -1948,7 +1948,7 @@ function qbHome(){const B=lcBankGet().packs;
  let h=`<div class="panel" style="margin-top:0"><b>🏦 Banco de questões</b><div class="tag" style="margin-top:4px">O texto das questões fica guardado dentro do app e não pesa no backup. Só o seu progresso (o que acertou e errou) é salvo, em um espaço separado.</div></div>`;
  if(!B.length)h+='<div class="panel"><div class="tag">Nenhuma lista ainda.</div></div>';
  B.forEach(function(p){const S=qbStat(p),pc=S.n?Math.round(S.r/S.n*100):0,nw=S.n-S.r;
-  h+=`<div class="panel"><b>${esc(p.n)}</b><div class="tag" style="margin:2px 0 8px">${S.n} questões${p.f?' · '+esc(p.f):''}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="tag" style="margin:6px 0 10px">Respondidas ${S.r}/${S.n} · última vez: ✅ ${S.c} · ❌ ${S.e}</div><div class="btns"><button ${nw?'':'disabled'} onclick="qbStart('${p.id}','new')">▶ Não respondidas (${nw})</button><button ${S.e?'':'disabled'} onclick="qbStart('${p.id}','err')">🔁 Erradas (${S.e})</button><button onclick="qbStart('${p.id}','all')">Todas</button>${p.u?`<button onclick="qbDel('${p.id}')">🗑 Excluir lista</button>`:''}</div></div>`});
+  h+=`<div class="panel"><div class="rl"><b>${esc(p.n)}</b><button class="sm2" aria-label="Renomear lista" onclick="lcQbRen('${p.id}')">✏️</button></div><div class="tag" style="margin:2px 0 8px">${S.n} questões${p.f?' · '+esc(p.f):''}</div><div class="bar"><i style="width:${pc}%"></i></div><div class="tag" style="margin:6px 0 10px">Respondidas ${S.r}/${S.n} · última vez: ✅ ${S.c} · ❌ ${S.e}</div><div class="btns"><button ${nw?'':'disabled'} onclick="qbStart('${p.id}','new')">▶ Não respondidas (${nw})</button><button ${S.e?'':'disabled'} onclick="qbStart('${p.id}','err')">🔁 Erradas (${S.e})</button><button onclick="qbStart('${p.id}','all')">Todas</button>${p.u?`<button onclick="qbDel('${p.id}')">🗑 Excluir lista</button>`:''}</div></div>`});
  h+=`<div class="panel"><b>➕ Adicionar mais listas</b><div class="tag" style="margin:4px 0 8px">Mande o arquivo da lista (PDF, .txt, .md ou .json) pelo Léo: ele lê as questões e o gabarito e coloca aqui, sem mexer no seu progresso.</div><div class="btns"><button class="on" onclick="lcFilePick()">📎 Adicionar arquivo</button></div></div>`;
  return h}
 
@@ -1958,11 +1958,11 @@ function qbRun(){const q=qbList[qbIdx];if(!q)return qbHome();const L='ABCDEFGH',
  let h=`<div class="panel" style="margin-top:0"><div class="rl"><span class="tag">Questão ${qbIdx+1} de ${qbList.length}</span><span class="tag">${esc(q.b||'')}</span></div><div class="bar" style="margin:6px 0"><i style="width:${Math.round(qbIdx/qbList.length*100)}%"></i></div><div style="margin:10px 0;line-height:1.45">${qbHtmlNl(q.e)}</div>`;
  q.o.forEach(function(t,j){let sty='';if(done){if(L[j]===q.g)sty='border-color:var(--ok);background:rgba(34,197,94,.14);';else if(j===qbPick)sty='border-color:#e0405a;background:rgba(224,64,90,.12);'}
   h+=`<button class="chipb" ${done?'disabled':''} onclick="qbPickOpt(${j})" style="display:block;width:100%;text-align:left;margin:6px 0;white-space:normal;height:auto;padding:10px 12px;${sty}"><b>${L[j]})</b> ${esc(t)}</button>`});
- if(done)h+=`<div class="banner" style="margin:10px 0 4px">${!q.g?'ℹ️ Esta questão veio sem gabarito':ok?'✅ Acertou!':'❌ Gabarito: <b>'+q.g+'</b>'}</div><div class="tag" style="margin:6px 0;line-height:1.45">${esc(q.c||'')}</div><div class="btns" style="margin-top:8px"><button class="on" onclick="qbNext()">${qbIdx+1>=qbList.length?'Finalizar':'Próxima ›'}</button><button onclick="qbExit()">Sair</button></div>`;
+ if(done)h+=`<div class="banner" style="margin:10px 0 4px">${!q.g?'ℹ️ Esta questão veio sem gabarito':ok?'✅ Acertou!':'❌ Gabarito: <b>'+q.g+'</b>'}</div><div class="tag" style="margin:6px 0;line-height:1.45">${esc(q.c||'')}</div>${window.lcBqHtml?lcBqHtml():''}<div class="btns" style="margin-top:8px"><button class="on" onclick="qbNext()">${qbIdx+1>=qbList.length?'Finalizar':'Próxima ›'}</button><button onclick="qbExit()">Sair</button></div>`;
  else h+=`<div class="btns" style="margin-top:8px"><button onclick="qbExit()">Sair</button></div>`;
  return h+'</div>'}
 function qbEnd(){const n=qbAns.length,ok=qbAns.filter(function(a){return a[1]}).length,p=qbPackGet(qbPk),bad=qbAns.filter(function(a){return !a[1]}).map(function(a){return a[0]});
- return `<div class="panel" style="margin-top:0"><b>🏁 Fim da série</b><div class="tiles" style="margin-top:10px"><div class="tile"><div class="tl">✅ Acertos</div><div class="tv">${ok}/${n}</div></div><div class="tile"><div class="tl">🎯 Aproveitamento</div><div class="tv">${n?Math.round(ok/n*100):0}%</div></div></div>${bad.length?`<div class="tag" style="margin-top:10px">Para rever: questões ${bad.join(', ')}</div>`:'<div class="tag" style="margin-top:10px">Sem erros nesta série 🎉</div>'}<div class="btns" style="margin-top:10px">${bad.length?'<button class="on" onclick="qbRetry()">🔁 Refazer as erradas</button>':''}<button onclick="qbExit()">Voltar ao banco</button></div></div>`}
+ return `<div class="panel" style="margin-top:0"><b>🏁 Fim da série</b><div class="tiles" style="margin-top:10px"><div class="tile"><div class="tl">✅ Acertos</div><div class="tv">${ok}/${n}</div></div><div class="tile"><div class="tl">🎯 Aproveitamento</div><div class="tv">${n?Math.round(ok/n*100):0}%</div></div></div>${bad.length?`<div class="tag" style="margin-top:10px">Para rever: questões ${bad.join(', ')}</div>`:'<div class="tag" style="margin-top:10px">Sem erros nesta série 🎉</div>'}<div class="btns" style="margin-top:10px">${bad.length?'<button class="on" onclick="qbRetry()">🔁 Refazer as erradas</button>':''}${window.lcBqVer&&lcBqSid?'<button onclick="lcBqVer()">📋 Ver no histórico</button>':''}<button onclick="qbExit()">Voltar ao banco</button></div></div>`}
 function rBank(){const el=$('t6');if(!el)return;if(tab!==8){el.innerHTML='';return}el.innerHTML=moreSeg()+(qbV==='run'?qbRun():qbV==='end'?qbEnd():qbHome())}
 
 
@@ -2112,7 +2112,7 @@ async function lcFileIn(files){const A=[].slice.call(files||[]),inp=document.get
      res={add:add,dup:dup,sem:sem,skip:skip,anul:anul,names:names.join(', '),last:last}}}}
   catch(e){err='Não consegui ler esse arquivo ('+(e&&e.message?e.message:'erro')+').'}
   if(err){w.t='⚠️ '+err}else{const r=res,ch=[];
-   if(r.add){window.__qbuU={id:r.last.pack.id,list:r.last.list,created:r.last.created};ch.push(['▶ Praticar agora',function(){lcLeoClose();setTimeout(function(){qbGo(function(){qbStart(r.last.pack.id,'new')})},120)}],['🏦 Abrir o banco',function(){lcLeoClose();setTimeout(function(){qbGo(function(){qbV='home'})},120)}],['↩ Desfazer',function(){qbUndoImport()}])}
+   if(r.add){window.__qbuU={id:r.last.pack.id,list:r.last.list,created:r.last.created};ch.push(['✏️ Renomear lista',function(){lcQbRen(r.last.pack.id)}]);ch.push(['▶ Praticar agora',function(){lcLeoClose();setTimeout(function(){qbGo(function(){qbStart(r.last.pack.id,'new')})},120)}],['🏦 Abrir o banco',function(){lcLeoClose();setTimeout(function(){qbGo(function(){qbV='home'})},120)}],['↩ Desfazer',function(){qbUndoImport()}])}
    else ch.push(['🏦 Abrir o banco',function(){lcLeoClose();setTimeout(function(){qbGo(function(){qbV='home'})},120)}]);
    w.t=r.add?'✅ Adicionei **'+r.add+'** '+(r.add>1?'questões':'questão')+' em '+r.names+(r.dup?'\n'+r.dup+' já estavam no banco.':'')+(r.sem?'\n⚠️ '+r.sem+' ficaram sem gabarito'+(r.anul?' ('+r.anul+' anulada'+(r.anul>1?'s':'')+')':'')+'.':'')+(r.skip?'\n⚠️ '+r.skip+' não entrou (sem alternativas para marcar, como as que pedem só a sua hipótese).':''):'ℹ️ Nada novo: as '+r.dup+' questões de '+r.names+' já estavam no banco.';w.v=lcChips(ch)}
   IA.redraw()}
@@ -3683,6 +3683,46 @@ function lcDsobe(i,d){const n=i+d;if(n<0||n>=QD.items.length)return;qqSnap();lcD
  const d0=qqAdd;qqAdd=function(){const p=num('qdp'),n=QD.items.length;d0.apply(this,arguments);if(p&&QD.items.length>n){lcDpos(QD.items.length-1,p);render()}};
  const s0=qeSave;qeSave=function(j){const p=num('qnum'),x=st.qq[j];s0(j);if(p&&x){lcQQpos(x,p);save();render()}};
  const r0=qxSaveD;qxSaveD=function(i){const p=num('qdnum');r0(i);if(p){lcDpos(i,p);render()}};
+})();
+</script>
+<script>
+/* ---- Banco → Questões: cada resposta vira questão registrada; renomear listas ---- */
+let lcBqId=null,lcBqSid=null;
+function lcBqX(){return (st.qq||[]).find(x=>x.id===lcBqId)}
+function lcBqBanca(v){const n=nrm(v||'');return BANCAS.find(b=>nrm(b)===n)||'Outra'}
+function lcBqRec(q,ok){const pk=qbPk,p=qbPackGet(pk)||{},k=lcBqModo==='err'?'rev':'pos';
+ let s=st.q.find(o=>o.bq===pk&&o.d===today&&(o.bk0||'pos')===k&&o.qq);
+ const sid=s?s.qq:'qb'+Date.now(),kk=s?qk(s):k,tm=(st.qbt||{})[pk]||[q.a||'Outro',''];
+ const x={id:sid+'_'+Date.now().toString(36)+Math.floor(Math.random()*1e4),sid,d:today,k:kk,b:lcBqBanca(q.b),a:tm[0],t:tm[1],r:ok?'C':'E',e:'',o:''};
+ st.qq=st.qq||[];st.qq.push(x);lcBqId=x.id;lcBqSid=sid;
+ if(s)qqRecalc(sid);else st.q.push(Object.assign(sessFrom(sid,today,k,[x],[]),{ob:'🏦 '+(p.n||'Banco'),bq:pk,bk0:k}));
+ save()}
+let lcBqModo='new';
+function lcBqSet(){const x=lcBqX();if(!x||!document.getElementById('bqb'))return;
+ x.b=V('bqb');x.a=arVal('bqa')||x.a;x.t=tpVal('bqt')||'';x.o=V('bqo').trim();
+ st.qbt=st.qbt||{};st.qbt[qbPk]=[x.a,x.t];
+ const s=st.q.find(o=>o.qq===x.sid),k=V('bqk');
+ if(s&&k&&k!==qk(s)){s.k=k;if(k!=='rev')delete s.rn;st.qq.forEach(y=>{if(y.sid===x.sid)y.k=k})}
+ qqRecalc(x.sid);save()}
+function lcBqErro(c){const x=lcBqX();if(!x)return;lcBqSet();const v=TE[c];x.e=x.e===v?'':v;qqRecalc(x.sid);save();render()}
+function lcBqHtml(){const q=qbList[qbIdx],x=lcBqX();
+ if(!x)return q&&!q.g?'<div class="btns" style="margin-top:8px"><button onclick="lcBqManual(true)">✅ Acertei</button><button onclick="lcBqManual(false)">❌ Errei</button></div>':'';
+ const s=st.q.find(o=>o.qq===x.sid),k=s?qk(s):'pos';
+ return `<div onchange="lcBqSet()" style="border-top:1px solid var(--bd);margin-top:12px;padding-top:10px"><b>📝 Registrada em Questões</b>${x.r==='E'?`<div class="tag" style="margin-top:6px">Motivo do erro (toque)</div><div class="btns" style="margin-top:6px">${Object.keys(TE).map(c=>`<button class="chipb ${x.e===TE[c]?'on':''}" onclick="lcBqErro('${c}')">${esc(TE[c])}</button>`).join('')}</div>`:''}<div class="fm" style="margin-top:8px">${fld('Banca',`<select id="bqb">${opts(BANCAS.filter(b=>b!=='Várias bancas'),x.b)}</select>`,'full')}${fld('Grande área',`<select id="bqa" onchange="tpFill('bqt','bqa');arOut('bqa')">${areaOpts(x.a)}</select>${areaTxt('bqa',x.a)}`,'full')}${fld('Tópico / aula',`<select id="bqt" onchange="tpOut('bqt')">${tpOpts(x.a,x.t)}</select>${tpTxt('bqt',x.a,x.t)}`,'full')}${fld('Etapa da sessão',`<select id="bqk">${[['pre','📝 Pré'],['pos','✅ Pós'],['rev','🔁 Revisão']].map(z=>`<option value="${z[0]}" ${z[0]===k?'selected':''}>${z[1]}</option>`).join('')}</select>`,'full')}${fld('Observação (opcional)',`<input type="text" id="bqo" value="${esc(x.o||'')}">`,'full')}</div></div>`}
+function lcBqManual(ok){const q=qbList[qbIdx];if(lcBqX()||!q)return;qbAns.push([q.i,ok]);qbRec(qbPk,q.i,ok);lcBqRec(q,ok);render()}
+function lcBqVer(){const sid=lcBqSid;qbV='home';goTo(1);qvOpen(sid);setTimeout(()=>{try{lcLV(1)}catch(e){}},150)}
+/* renomear lista */
+function lcQbNome(){if(window.__qbnm)return;window.__qbnm=1;const g=lcBankGet;lcBankGet=function(){const r=g(),N=(typeof st!=='undefined'&&st.qbn)||{};r.packs.forEach(p=>{if(N[p.id])p.n=N[p.id]});return r}}
+function lcQbRen(id){const p=qbPackGet(id);if(!p)return;const old=document.getElementById('lcren');if(old)old.remove();
+ const d=document.createElement('div');d.id='lcren';d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:grid;place-items:center;padding:16px';
+ d.innerHTML='<div class="panel" style="width:100%;max-width:380px;margin:0;background:var(--card,#fff)"><b>Nome da lista</b><input type="text" id="lcrenv" maxlength="90" style="width:100%;margin:10px 0" value="'+esc(p.n).replace(/"/g,'&quot;')+'"><div class="btns"><button id="lcrenx">Cancelar</button><button class="on" id="lcrenok">Salvar</button></div></div>';
+ document.body.appendChild(d);document.getElementById('lcrenx').onclick=()=>d.remove();
+ document.getElementById('lcrenok').onclick=()=>{const v=document.getElementById('lcrenv').value.replace(/[<>"'`\\]/g,'').trim();if(!v)return;st.qbn=st.qbn||{};const de='🏦 '+p.n;st.qbn[id]=v;st.q.forEach(o=>{if(o.bq===id&&o.ob===de)o.ob='🏦 '+v});save();d.remove();render()}}
+(function(){lcQbNome();
+ const s0=qbStart;qbStart=function(pid,mode){lcBqId=null;lcBqSid=null;lcBqModo=mode;return s0.apply(this,arguments)};
+ const n0=qbNext;qbNext=function(){lcBqSet();lcBqId=null;return n0.apply(this,arguments)};
+ const e0=qbExit;qbExit=function(){lcBqSet();lcBqId=null;return e0.apply(this,arguments)};
+ const p0=qbPickOpt;qbPickOpt=function(j){const q=qbList[qbIdx],first=qbPick===null;p0.apply(this,arguments);if(first&&q&&q.g){lcBqRec(q,'ABCDEFGH'[j]===q.g);render()}};
 })();
 </script>
 </body></html>
