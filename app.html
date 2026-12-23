@@ -621,7 +621,7 @@ const NAV=[[5,'home','Início'],[0,'timer','Pomodoro'],[2,'cal','Agenda'],[1,'ca
 function togNav(){navc=!navc;render()}
 function setRS(v){rsub=v;if(v==='cards')qs='fc';else if(v==='sims')qs='sim';else if(qs==='fc'||qs==='sim')qs='resumo';render()}
 function rTop(S){const pr=inR('prova',today),rz=inR('rest',today);
- if($('top').style)$('top').style.display=tab===5?'none':'';$('top').innerHTML=`<div class="hd"><div class="lvt"><b>Nv ${S.lv}</b> <span class="tag">${TT[Math.min(S.lv-1,TT.length-1)]}</span></div><div class="pl"><span class="pill">🔥 ${S.cur}</span><span class="pill">⚡ ${S.xp}</span>${rz?'<span class="pill">😴</span>':pr?'<span class="pill">🧠</span>':''}</div></div><div class="bar" style="margin-top:8px"><i style="width:${(S.xp%200)/2}%"></i></div><div class="rl" style="margin:4px 0 0"><span class="tag">${S.xp%200}/200 XP</span><span class="tag" id="sy">${syT}</span></div>`;
+ if($('top').style)$('top').style.display=tab===5?'none':'';$('top').innerHTML=`<div class="lchd"><div class="lvt"><b>Nv ${S.lv}</b> <span class="tag">${TT[Math.min(S.lv-1,TT.length-1)]}</span></div><div class="pl"><span class="pill">🔥 ${S.cur}</span><span class="pill">⚡ ${S.xp}</span>${rz?'<span class="pill">😴</span>':pr?'<span class="pill">🧠</span>':''}</div></div><div class="bar" style="margin-top:8px"><i style="width:${(S.xp%200)/2}%"></i></div><div class="rl" style="margin:4px 0 0"><span class="tag">${S.xp%200}/200 XP</span><span class="tag" id="sy">${syT}</span></div>`;
  $('nav').innerHTML=NAV.map(n=>`<button class="${(n[0]==7?[3,4,6,8].includes(tab):tab==n[0])?'on':''}" onclick="goTab(${n[0]})"><span>${ico(n[1])}${n[0]==7&&newsUnread()?'<b class="nbadge"></b>':''}</span><i>${n[2]}</i></button>`).join('')+`<button class="mt" onclick="togNav()"><span>${navc?'▶':'◀'}</span><i>Recolher</i></button>`;
  $('nav').className=navc?'col':'';if(document.body)document.body.classList.toggle('col',navc);
  const show={5:['t8'],0:['t0'],1:rs0==='res'?['t7',{aulas:'t3',q:'t4',sims:'t4',cards:'t4'}[rsub]]:['t7'],2:['t5'],3:['t1'],4:['t2'],6:['t9'],8:['t6']}[tab];
@@ -3755,4 +3755,5 @@ function lcQbRen(id){const p=qbPackGet(id);if(!p)return;const old=document.getEl
  const p0=qbPickOpt;qbPickOpt=function(j){const q=qbList[qbIdx],first=qbPick===null;p0.apply(this,arguments);if(first&&q&&q.g){lcBqRec(q,'ABCDEFGH'[j]===q.g);render()}};
 })();
 </script>
+<style>.lchd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.lchd .pill{white-space:nowrap}</style>
 </body></html>
