@@ -1,11 +1,15 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Livs Control</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-512.png"><meta name="theme-color" content="#6a4cf0">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f0ff;color:#1c1833;font:16px system-ui,sans-serif}form{width:min(340px,100% - 32px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 30px #6a4cf022}h1{margin:0 0 14px;font-size:22px}input,button{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;border-radius:10px;font:inherit}input{border:1px solid #d8d2f5}button{border:0;background:#6a4cf0;color:#fff;font-weight:600}a{color:#6a4cf0;font-size:14px}#m{color:#c0264a;font-size:14px;min-height:20px}@media(prefers-color-scheme:dark){body{background:#14112a;color:#eee}form{background:#1f1b3d}input{background:#14112a;color:#eee;border-color:#3b356a}}</style></head><body>
-<form id="f"><h1>Livs Control</h1>
-<input id="e" type="email" placeholder="E-mail" autocomplete="username" required>
-<input id="p" type="password" placeholder="Senha" autocomplete="current-password" required>
-<input id="n" placeholder="Como quer ser chamada? (só no 1º acesso)">
-<button>Entrar</button><a href="#" id="r">Esqueci a senha</a><div id="m"></div></form>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f0ff;color:#1c1833;font:16px system-ui,sans-serif}form{width:min(340px,100% - 32px);background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 30px #6a4cf022}h1{margin:0 0 14px;font-size:22px}input,button{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;border-radius:10px;font:inherit}input{border:1px solid #d8d2f5}button{border:0;background:#6a4cf0;color:#fff;font-weight:600;cursor:pointer}[hidden]{display:none!important}.tabs{display:flex;gap:6px}.tabs button{background:transparent;color:#6a4cf0;border:1px solid #d8d2f5}.tabs button.on{background:#6a4cf0;color:#fff}button.g{background:transparent;color:inherit;border:1px solid #d8d2f5}a{color:#6a4cf0;font-size:14px}#m{color:#c0264a;font-size:14px;min-height:20px}@media(prefers-color-scheme:dark){body{background:#14112a;color:#eee}form{background:#1f1b3d}input{background:#14112a;color:#eee;border-color:#3b356a}}</style></head><body>
+<form id="f" novalidate><h1>Livs Control</h1>
+<div class="tabs"><button type="button" id="ti" class="on">Entrar</button><button type="button" id="tc">Criar conta</button></div>
+<input id="n" placeholder="Como quer ser chamada?" autocomplete="name" hidden>
+<input id="e" type="email" placeholder="E-mail" autocomplete="username">
+<input id="p" type="password" placeholder="Senha" autocomplete="current-password">
+<input id="p2" type="password" placeholder="Repita a senha" autocomplete="new-password" hidden>
+<button id="go">Entrar</button>
+<button type="button" id="gg" class="g">Entrar com Google</button>
+<a href="#" id="r">Esqueci a senha</a><div id="m" role="alert"></div></form>
 <script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-firestore-compat.js"></script><script src="config.js"></script>
 <script>
 var $=function(i){return document.getElementById(i)},say=function(t){$('m').textContent=t};
@@ -17,12 +21,21 @@ async function enter(user){if(busy)return;busy=true;say('Abrindo…');try{
  if(!localStorage.getItem(K)){
   var x=await firebase.firestore().doc('data/users/'+uid+'/state').get({source:'server'});
   if(x.exists){var d=x.data(),json=d.z?await unz(d.json):d.json;localStorage.setItem(K,json);localStorage.setItem(K+'-base',JSON.stringify({u:uid,lr:d.ts||0,s:JSON.parse(json)}))}
-  else{var nome=$('n').value.trim()||user.email.split('@')[0];
+  else{var nome=(user.displayName||user.email.split('@')[0]).replace(/^Dra?\.?\s+/i,'');
    localStorage.setItem(K,JSON.stringify({seed:1,pv:1,tp:1,po:1,gn:1,pm:1,cv2:1,cv3:1,fx:1,ar:1,bi:1,sv:2,gm:{start:'',name:'Dra. '+nome,focus:'Pediatria',gen:1,nobels:0,rp0:0,legacy:[],own:[],eq:{}}}))}
  }
  localStorage.setItem('lc_uid',uid);location.replace('app.html')
 }catch(e){busy=false;say('Não consegui carregar os seus dados. Confira a internet e tente de novo.')}}
-auth.onAuthStateChanged(function(u){if(u)enter(u)});
-$('f').onsubmit=function(ev){ev.preventDefault();say('Entrando…');auth.signInWithEmailAndPassword($('e').value.trim(),$('p').value).then(function(c){enter(c.user)}).catch(function(){say('E-mail ou senha não conferem.')})};
+var novo=false,hold=false;
+auth.onAuthStateChanged(function(u){if(u&&!hold)enter(u)});
+function modo(c){novo=c;$('n').hidden=$('p2').hidden=!c;$('r').hidden=c;$('go').textContent=c?'Criar conta':'Entrar';$('ti').className=c?'':'on';$('tc').className=c?'on':'';$('p').autocomplete=c?'new-password':'current-password';say('')}
+$('ti').onclick=function(){modo(false)};$('tc').onclick=function(){modo(true)};
+function erro(e){var c=(e&&e.code)||'';return c==='auth/email-already-in-use'?'Esse e-mail já tem conta. Toque em Entrar.':c==='auth/weak-password'?'A senha precisa ter pelo menos 6 caracteres.':c==='auth/invalid-email'?'E-mail inválido.':c==='auth/admin-restricted-operation'?'O cadastro está desligado no momento.':c==='auth/operation-not-allowed'?'Essa forma de entrar ainda não foi ativada.':c==='auth/popup-closed-by-user'?'A janela do Google foi fechada.':c==='auth/network-request-failed'?'Sem internet.':''}
+$('f').onsubmit=function(ev){ev.preventDefault();var m=$('e').value.trim(),p=$('p').value;
+ if(!m||!p){say('Preencha e-mail e senha.');return}
+ if(!novo){say('Entrando…');auth.signInWithEmailAndPassword(m,p).then(function(c){enter(c.user)}).catch(function(e){say(erro(e)||'E-mail ou senha não conferem.')});return}
+ var nome=$('n').value.trim();if(!nome){say('Diga como quer ser chamada.');return}if(p!==$('p2').value){say('As senhas não são iguais.');return}
+ say('Criando…');hold=true;auth.createUserWithEmailAndPassword(m,p).then(async function(c){try{await c.user.updateProfile({displayName:nome})}catch(e){}hold=false;enter(c.user)}).catch(function(e){hold=false;say(erro(e)||'Não consegui criar a conta.')})};
+$('gg').onclick=function(){say('Abrindo o Google…');auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){say(erro(e)||'Não consegui entrar com o Google.')})};
 $('r').onclick=function(ev){ev.preventDefault();var m=$('e').value.trim();if(!m){say('Digite o e-mail primeiro.');return}auth.sendPasswordResetEmail(m).then(function(){say('Se o e-mail tiver conta, chega um link para trocar a senha.')}).catch(function(){say('Não consegui enviar agora.')})}}
 </script></body></html>

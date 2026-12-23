@@ -6,7 +6,7 @@ Só você pode fazer estes passos, porque usam as suas contas. Tudo cabe nos pla
 1. Em https://console.firebase.google.com crie um projeto.
 2. Authentication > Começar > ative **E-mail/senha**.
 3. Authentication > Usuários > **Adicionar usuário**: crie o seu e o da sua prima.
-4. Authentication > Configurações > Ações do usuário: **desmarque "Ativar criação (inscrição)"**. Assim ninguém mais cria conta.
+4. Authentication > Configurações > Ações do usuário: **deixe "Ativar criação (inscrição)" marcado** para o cadastro pelo site funcionar.
 5. Firestore Database > Criar (modo produção). Em **Regras**, cole o conteúdo de `firestore.rules` e publique.
 6. Configurações do projeto > Seus apps > Web (</>): copie apiKey, authDomain, projectId e appId.
 
